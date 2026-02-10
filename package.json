@@ -18,9 +18,13 @@
   "homepage": "https://github.com/thegod71/BLOG#readme",
   "description": "",
   "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "cookieparser": "^0.1.0",
     "ejs": "^4.0.1",
     "express": "^5.2.1",
-    "mongoose": "^9.1.6"
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.1.6",
+    "multer": "^2.0.2"
   },
   "devDependencies": {
     "nodemon": "^3.1.11"

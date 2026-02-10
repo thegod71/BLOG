@@ -1,6 +1,6 @@
 const { Schema, model } = require("mongoose");
 const { createHmac, randomBytes } = require("crypto");
-
+const { createTokenForUser } = require("../services/authentication");
 const userSchema = new Schema(
   {
     fullName: {
@@ -21,7 +21,7 @@ const userSchema = new Schema(
     },
     profileUrl: {
       type: String,
-      default: "images/default_image.png",
+      default: "/images/default_image.png",
     },
     role: {
       type: String,
@@ -51,21 +51,26 @@ userSchema.pre("save", function (next) {
   next;
 });
 
-userSchema.static("matchPassword", async function (email, password) {
-  const user = await this.findOne({ email });
-  if (!user) {
-    throw new Error("User not found");
-  }
-  const salt = user.salt;
-  const hashedPassword = user.password;
-  const userProvidedHashedPassword = createHmac("sha256", salt)
-    .update(password)
-    .digest("hex");
-  if (userProvidedHashedPassword !== hashedPassword) {
-    throw new Error("User not found");
-  }
-  return { ...user, password: undefined, salt: undefined }; // we are returning the user object without the password and salt
-});
+userSchema.static(
+  "matchPasswordAndGenerateToken",
+  async function (email, password) {
+    const user = await this.findOne({ email });
+    if (!user) {
+      throw new Error("User not found");
+    }
+    const salt = user.salt;
+    const hashedPassword = user.password;
+    const userProvidedHashedPassword = createHmac("sha256", salt)
+      .update(password)
+      .digest("hex");
+    if (userProvidedHashedPassword !== hashedPassword) {
+      // if no match
+      throw new Error("User not found");
+    }
+    const token = createTokenForUser(user);
+    return token;
+  },
+);
 const User = model("User", userSchema);
 
 module.exports = User;
